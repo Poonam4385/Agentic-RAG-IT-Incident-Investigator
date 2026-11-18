@@ -8,3 +8,139 @@
 **/venv/
 frontend/node_modules/
 frontend/dist/
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Frontend dependencies and builds
+node_modules/
+frontend/dist/
+frontend/build/
+.vite/
+coverage/
+
+# Secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+
+# Local RAG datasets and ChromaDB
+backend/data/raw/
+backend/data/processed/
+backend/data/vector_db/
+backend/data/cache/
+backend/data/uploads/
+*.sqlite3
+*.db
+*.jsonl
+*.parquet
+*.pkl
+*.pickle
+
+# Logs and generated reports
+*.log
+logs/
+backend/logs/
+test-results/
+playwright-report/
+docs/testing/investigation-*.json
+docs/testing/final_end_to_end_acceptance_report.md
+
+# Backups and temporary files
+*.bak
+*.backup
+*.backup-*
+*.before-*.bak
+*.whitespace-backup
+*.cors-backup
+*.numeric-backup
+*.tmp
+*.swp
+*~
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# React / Node.js
+node_modules/
+frontend/dist/
+frontend/build/
+.vite/
+coverage/
+
+# API keys and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+
+# Local datasets and ChromaDB
+backend/data/raw/
+backend/data/processed/
+backend/data/vector_db/
+backend/data/cache/
+backend/data/uploads/
+*.sqlite3
+*.db
+*.jsonl
+*.parquet
+*.pkl
+
+# Logs and reports
+*.log
+logs/
+backend/logs/
+docs/testing/investigation-*.json
+docs/testing/final_end_to_end_acceptance_report.md
+
+# Temporary and backup files
+*.bak
+*.backup
+*.backup-*
+*.before-*.bak
+*.whitespace-backup
+*.cors-backup
+*.numeric-backup
+*.tmp
+*.swp
+*~
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import AppLayout from "./components/layout/AppLayout.jsx";
 import ErrorBoundary from "./components/common/ErrorBoundary.jsx";
 import Toast from "./components/common/Toast.jsx";
+import { InvestigationProvider } from "./context/InvestigationContext.jsx";
 import { useBackendHealth } from "./hooks/useBackendHealth.js";
 import Dashboard from "./pages/Dashboard.jsx";
 import Incidents from "./pages/Incidents.jsx";
@@ -34,24 +35,26 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <Routes>
-        <Route element={<AppLayout health={health} onRefreshHealth={health.refresh} notify={notify} />}>
-          <Route index element={<Dashboard />} />
-          <Route path="incidents" element={<Incidents />} />
-          <Route path="investigations/new" element={<NewIncident />} />
-          <Route path="investigations/:id/report" element={<ReportDetail />} />
-          <Route path="investigations/:id" element={<InvestigationResult />} />
-          <Route path="workflow" element={<AgentWorkflow />} />
-          <Route path="logs" element={<LogExplorer />} />
-          <Route path="metrics" element={<MetricsExplorer />} />
-          <Route path="knowledge" element={<HistoricalKnowledge />} />
-          <Route path="mcp" element={<MCPServers />} />
-          <Route path="reports" element={<Reports />} />
-          <Route path="settings" element={<Settings />} />
-          <Route path="*" element={<NotFound />} />
-        </Route>
-      </Routes>
-      <Toast toast={toast} onDismiss={() => setToast(null)} />
+      <InvestigationProvider>
+        <Routes>
+          <Route element={<AppLayout health={health} onRefreshHealth={health.refresh} notify={notify} />}>
+            <Route index element={<Dashboard />} />
+            <Route path="incidents" element={<Incidents />} />
+            <Route path="investigations/new" element={<NewIncident />} />
+            <Route path="investigations/:id/report" element={<ReportDetail />} />
+            <Route path="investigations/:id" element={<InvestigationResult />} />
+            <Route path="workflow" element={<AgentWorkflow />} />
+            <Route path="logs" element={<LogExplorer />} />
+            <Route path="metrics" element={<MetricsExplorer />} />
+            <Route path="knowledge" element={<HistoricalKnowledge />} />
+            <Route path="mcp" element={<MCPServers />} />
+            <Route path="reports" element={<Reports />} />
+            <Route path="settings" element={<Settings />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+        <Toast toast={toast} onDismiss={() => setToast(null)} />
+      </InvestigationProvider>
     </ErrorBoundary>
   );
 }

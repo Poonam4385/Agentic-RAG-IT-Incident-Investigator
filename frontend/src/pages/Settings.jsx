@@ -6,7 +6,7 @@ import StatusBadge from "../components/common/StatusBadge.jsx";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { apiClient } from "../services/api.js";
 
-const defaultApiUrl = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+const defaultApiUrl = import.meta.env.VITE_API_BASE_URL || window.location.origin;
 
 export default function Settings() {
   const { theme, toggleTheme } = useTheme();
@@ -44,7 +44,7 @@ export default function Settings() {
       <div className="settings-layout">
         <section className="panel settings-section">
           <div className="settings-title"><div><h2>Backend connection</h2><p>API URL used by this browser session.</p></div><StatusBadge status={health.status} label={health.status} /></div>
-          <label className="field"><span>Backend API URL</span><input value={apiUrl} onChange={(event) => setApiUrl(event.target.value)} placeholder="http://127.0.0.1:8000" /><small className="field-help">Health check endpoint: <code>{import.meta.env.VITE_API_HEALTH_PATH || "/health"}</code>. A successful response is required to show Connected.</small></label>
+          <label className="field"><span>Backend API URL</span><input value={apiUrl} onChange={(event) => setApiUrl(event.target.value)} placeholder="Use the configured API base URL" /><small className="field-help">Health endpoint: <code>/api/v1/health</code>. In local Vite development, relative API requests are proxied to the configured backend.</small></label>
         </section>
         <section className="panel settings-section">
           <div className="settings-title"><div><h2>Appearance</h2><p>Choose a workspace color theme.</p></div></div>
@@ -60,7 +60,7 @@ export default function Settings() {
         </section>
         <section className="panel settings-section">
           <div className="settings-title"><div><h2>Application information</h2><p>Runtime status and configuration.</p></div></div>
-          <div className="app-info-grid"><span>Application</span><strong>Sentinel Incident Investigator</strong><span>Environment</span><strong>Development</strong><span>Backend</span><strong>{health.status}</strong><span>API credentials</span><strong>Not stored in frontend</strong></div>
+          <div className="app-info-grid"><span>Application</span><strong>Agentic RAG IT Incident Investigator</strong><span>Environment</span><strong>Development</strong><span>Backend</span><strong>{health.status}</strong><span>API credentials</span><strong>Not stored in frontend</strong></div>
         </section>
         <div className="settings-save"><button className="button button-primary" onClick={save}><Save size={14} />{saved ? "Saved" : "Save preferences"}</button></div>
       </div>

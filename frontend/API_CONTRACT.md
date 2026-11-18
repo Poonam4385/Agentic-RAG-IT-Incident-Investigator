@@ -1,36 +1,62 @@
-# Backend integration status
+# Backend integration
 
-The checked-in Python route, schema, and application files are empty in this workspace. The frontend therefore does not assume response shapes, fabricate telemetry, report MCP/RAG connectivity, or send an undocumented incident payload.
+The frontend uses the FastAPI contract implemented in `../backend/app`.
 
-## Confirmed from the requested interface
+## Endpoints
 
-These endpoint paths were explicitly specified in the product requirements, but the backend implementations and Pydantic contracts are not present:
-
-| Purpose | Path | Frontend behavior |
+| Method | Path | Purpose |
 |---|---|---|
-| Health | Configurable with `VITE_API_HEALTH_PATH` (default `/health`) | Shows Connected only for a successful 2xx response; otherwise Disconnected |
-| Create incident | `POST /api/incidents` | API helper exists; form submission is blocked until the request/response schema is supplied |
-| Start investigation | `POST /api/investigations/run` | API helper exists; not called without the backend contract |
-| Investigation detail/status | `GET /api/investigations/{id}` | Used by the investigation workspace; polling begins only after a successful response and stops for terminal status |
+| `GET` | `/api/v1/health` | Process liveness and API version |
+| `GET` | `/api/v1/ready` | Application readiness; does not claim external dependencies are healthy |
+| `GET` | `/api/v1/logs` | Filter and page through records from the local log MCP datasets |
+| `POST` | `/api/v1/investigations` | Synchronously run the investigation workflow and return its report |
 
-## Optional data endpoints
+There is no investigation-history, report-history, polling, or standalone evidence endpoint. The app keeps only the latest response in browser memory for the current session.
 
-Dashboard, incident history, logs, metrics, MCP discovery, RAG status/search, report history, and separate investigation evidence routes were not found in the backend source. The UI displays an explicit unavailable state until the corresponding path below is configured and implemented. No optional path is assumed by default.
+The log explorer queries the existing `log` MCP server through `/api/v1/logs`. It supports `service`, `level`, `search`, `from`, `to`, and `limit` query parameters; the response includes normalized log fields, the matching record count, and available services.
 
-| Environment variable | Purpose |
-|---|---|
-| `VITE_API_DASHBOARD_PATH` | KPI aggregates, trends, service health, severity distribution, recent incidents |
-| `VITE_API_INCIDENTS_PATH` | Incident list; should support server-side search, severity, and status filters |
-| `VITE_API_LOGS_PATH` | Filtered application logs and timestamps |
-| `VITE_API_METRICS_PATH` | Service metrics time series |
-| `VITE_API_MCP_STATUS_PATH` | MCP server status, transport, tool schemas, and last-call details |
-| `VITE_API_RAG_STATUS_PATH` | Vector-store/collection status and indexed documents |
-| `VITE_API_RAG_SEARCH_PATH` | Historical incident retrieval results and optional similarity scores |
-| `VITE_API_REPORTS_PATH` | Report history |
-| `VITE_API_INVESTIGATION_EVIDENCE_PATH` | Optional standalone investigation evidence route, with `{id}` replaced by the investigation ID |
+The dashboard uses the health/readiness endpoints for API status and the latest in-memory report for current-session information. Historical incident totals, trends, service-health charts, and incident lists are not available because the backend does not expose a dashboard or incident-history endpoint and does not persist investigations.
 
-The backend should document response contracts (including status values, timestamps, evidence, and RCA verification state) before enabling write workflows or interpreting returned records.
+## Incident request
 
-## Local preferences
+The `IncidentRequest` Pydantic model requires `description`. The other fields are optional:
 
-The API base URL, refresh interval, theme, and dashboard chart visibility can be changed in Settings. No API credentials are stored in the browser.
+```json
+{
+  "incident_id": "INC-123",
+  "description": "Checkout requests are failing.",
+  "affected_service": "checkout",
+  "environment": "production",
+  "severity": "high",
+  "start_time": "2026-11-17T10:00:00Z",
+  "end_time": null,
+  "additional_context": {
+    "notes": "Deployment was reported shortly before the errors."
+  }
+}
+```
+
+Additional properties are rejected by the backend. The form does not send an incident title because the request schema does not define one.
+
+## Investigation response
+
+The response contains `investigation_id`, `status`, `incident_metadata`, `supervisor_decision`, the complete structured `report`, `warnings`, and `limitations`. Report sections follow `InvestigationReport`, including executive summary, incident overview, timeline, source-classified evidence, RCA, recommendation sections, unresolved issues, conclusion, evidence references, metadata, observations, gaps, errors, warnings, and limitations.
+
+Current and historical evidence are displayed separately according to `source_classification`. Recommendations are advisory, preserve the backend approval flags, and cannot execute infrastructure actions.
+
+The backend returns safe error envelopes with `error.code`, `error.message`, optional validation `details`, and `correlation_id`. The frontend displays sanitized messages and the support/correlation ID when available.
+
+## Local API configuration
+
+Set `VITE_API_BASE_URL` when the browser should call a separately hosted API directly. If unset, requests use the current origin; Vite development proxies `/api` to `VITE_DEV_API_PROXY_TARGET`, defaulting to `http://127.0.0.1:8000`.
+
+For direct cross-origin browser calls, configure the backend's `CORS_ORIGINS` to include the frontend origin.
+
+Example PowerShell development setup when the backend runs on port `8001`:
+
+```powershell
+$env:VITE_DEV_API_PROXY_TARGET = "http://127.0.0.1:8001"
+npm run dev
+```
+
+No API credentials are stored in the frontend.

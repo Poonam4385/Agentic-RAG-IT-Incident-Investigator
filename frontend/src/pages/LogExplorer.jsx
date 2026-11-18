@@ -1,14 +1,17 @@
+import { Fragment } from "react";
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, RefreshCw, Search, SlidersHorizontal } from "lucide-react";
+import { RefreshCw, Search, SlidersHorizontal } from "lucide-react";
 import PageHeader from "../components/common/PageHeader.jsx";
 import DataUnavailable from "../components/common/DataUnavailable.jsx";
+import EmptyState from "../components/common/EmptyState.jsx";
 import ChartCard from "../components/dashboard/ChartCard.jsx";
 import { getErrorMessage, getLogs } from "../services/api.js";
-import { services } from "../utils/constants.js";
 import { formatDate } from "../utils/formatters.js";
 
 export default function LogExplorer() {
   const [logs, setLogs] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [availableServices, setAvailableServices] = useState([]);
   const [service, setService] = useState("all");
   const [level, setLevel] = useState("all");
   const [query, setQuery] = useState("");
@@ -25,14 +28,19 @@ export default function LogExplorer() {
       const response = await getLogs({
         service: service === "all" ? undefined : service,
         level: level === "all" ? undefined : level,
-        search: query || undefined,
-        from: from || undefined,
-        to: to || undefined,
+        search: query.trim() || undefined,
+        from: from ? new Date(from).toISOString() : undefined,
+        to: to ? new Date(to).toISOString() : undefined,
       });
-      setLogs((Array.isArray(response) ? response : Array.isArray(response?.logs) ? response.logs : []).filter(Boolean));
+      const records = Array.isArray(response?.logs) ? response.logs.filter(Boolean) : [];
+      setLogs(records);
+      setTotal(Number.isInteger(response?.total) ? response.total : records.length);
+      setAvailableServices(Array.isArray(response?.services) ? response.services : []);
       setError("");
     } catch (requestError) {
       setLogs([]);
+      setTotal(0);
+      setAvailableServices([]);
       setError(getErrorMessage(requestError));
     } finally {
       setLoading(false);
@@ -61,7 +69,7 @@ export default function LogExplorer() {
       <PageHeader eyebrow="OBSERVABILITY" title="Log explorer" description="Search application logs with service, level, and time-window filters." actions={<button className="button button-secondary" onClick={load} disabled={loading}><RefreshCw size={14} className={loading ? "spin" : ""} /> Refresh</button>} />
       <form className="panel log-filter-panel" onSubmit={load}>
         <div className="list-toolbar"><label className="search-field"><Search size={15} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search message text" /></label>
-          <label className="filter-select"><SlidersHorizontal size={14} /><select value={service} onChange={(event) => setService(event.target.value)}><option value="all">All services</option>{services.map((name) => <option key={name}>{name}</option>)}</select></label>
+          <label className="filter-select"><SlidersHorizontal size={14} /><select value={service} onChange={(event) => setService(event.target.value)}><option value="all">All services</option>{availableServices.map((name) => <option key={name}>{name}</option>)}</select></label>
           <select className="filter-select" value={level} onChange={(event) => setLevel(event.target.value)}><option value="all">All levels</option><option>ERROR</option><option>CRITICAL</option><option>WARNING</option><option>INFO</option></select>
           <label className="time-field"><span>From</span><input type="datetime-local" value={from} onChange={(event) => setFrom(event.target.value)} /></label>
           <label className="time-field"><span>To</span><input type="datetime-local" value={to} onChange={(event) => setTo(event.target.value)} /></label>
@@ -77,13 +85,12 @@ export default function LogExplorer() {
       </section>
       <ChartCard title="Log volume" subtitle="Counts grouped from the returned log records" type="bar" data={volume} dataKey="count" color="#69cfc5" />
       <section className="panel list-panel">
-        <div className="panel-heading"><div><h2>Application logs</h2><p>{loading ? "Loading from backend…" : `${logs.length} records returned`}</p></div><span className="chart-period">SERVER FILTERS</span></div>
-        {!error && !logs.length ? <DataUnavailable title="No logs returned" message="Log data is only queried through the configured backend API. No local or fabricated logs are shown." /> :
+        <div className="panel-heading"><div><h2>Application logs</h2><p>{loading ? "Loading from backend…" : `Showing ${logs.length} of ${total} matching records`}</p></div><span className="chart-period">SERVER FILTERS</span></div>
+        {!error && !logs.length ? <EmptyState title="No matching logs" description="Try a different search term, service, level, or time range." /> :
           <div className="table-scroll"><table className="data-table log-table"><thead><tr><th>Timestamp</th><th>Level</th><th>Service</th><th>Message</th><th>Source</th></tr></thead><tbody>
-            {logs.map((log, index) => <><tr className="expandable-row" key={log.id || index} onClick={() => setExpanded(expanded === index ? null : index)}><td>{formatDate(log.timestamp)}</td><td><span className={`log-level level-${String(log.level || "unknown").toLowerCase()}`}>{log.level || "—"}</span></td><td>{log.service || log.service_name || "—"}</td><td className="log-message">{log.message || "—"}</td><td>{log.source || "—"}</td></tr>{expanded === index && <tr key={`expanded-${index}`} className="expanded-detail"><td colSpan="5"><pre>{log.raw || JSON.stringify(log, null, 2)}</pre></td></tr>}</>)}
+            {logs.map((log, index) => <Fragment key={log.id || index}><tr className="expandable-row" onClick={() => setExpanded(expanded === index ? null : index)}><td>{formatDate(log.timestamp)}</td><td><span className={`log-level level-${String(log.level || "unknown").toLowerCase()}`}>{log.level || "—"}</span></td><td>{log.service || log.service_name || "—"}</td><td className="log-message">{log.message || "—"}</td><td>{log.source || "—"}</td></tr>{expanded === index && <tr className="expanded-detail"><td colSpan="5"><pre>{log.raw || JSON.stringify(log, null, 2)}</pre></td></tr>}</Fragment>)}
           </tbody></table></div>}
       </section>
-      {error && <div className="page-footnote"><AlertTriangle size={13} /><span>Configure VITE_API_LOGS_PATH to an implemented backend endpoint to enable log search.</span></div>}
     </main>
   );
 }

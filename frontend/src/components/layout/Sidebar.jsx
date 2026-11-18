@@ -9,7 +9,7 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen, onNavigate })
       <aside className={`sidebar ${collapsed ? "sidebar-collapsed" : ""} ${mobileOpen ? "sidebar-mobile-open" : ""}`}>
         <div className="brand-row">
           <div className="brand-mark"><Activity size={19} strokeWidth={2.2} /></div>
-          {!collapsed && <div className="brand-copy"><strong>sentinel</strong><span>INCIDENT INTELLIGENCE</span></div>}
+          {!collapsed && <div className="brand-copy"><strong>Agentic RAG</strong><span>INCIDENT INVESTIGATOR</span></div>}
           <button className="icon-button sidebar-collapse" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={onToggle}>
             {collapsed ? <Menu size={17} /> : <ChevronLeft size={17} />}
           </button>
